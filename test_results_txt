@@ -1,0 +1,26 @@
+Centre filter test results (TS5022)
+Command: python test_centre_filter.py
+Branch: centre-filter  Commit: 4cad519
+Run date: 2026-12-13 07:52 UTC
+Data: simulated students SIM-0001 to SIM-0008 (SIM-0007 exited)
+
+PASS all active students on load
+PASS filter by C1
+PASS filter by C2
+PASS filter by C3
+PASS All centres restores every record
+PASS centre + name search
+PASS centre + UID search
+PASS clearing search keeps centre
+PASS clearing centre keeps search
+PASS no match in this centre
+PASS Search all centres button
+PASS Search all centres resets the selector
+PASS count text names the selected centre
+PASS C1 hides exited student 7
+PASS C1 + include exited shows student 7
+PASS notice hides when the centre changes
+PASS selector is labelled; count is an aria-live region
+All centre filter tests passed
+
+Result: PASS (17 of 17 checks)

@@ -21,6 +21,7 @@ label.lbl{display:block;font-weight:600;margin-bottom:6px}
 button{font:inherit;cursor:pointer}
 .clear{padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
 .row2{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+#centre{width:100%;font:inherit;padding:11px 12px;margin-bottom:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .chk{display:flex;gap:8px;align-items:center;font-size:14px}
 .chk input{width:18px;height:18px;accent-color:var(--accent)}
 .count{color:var(--muted);font-size:14px}
@@ -46,12 +47,14 @@ button{font:inherit;cursor:pointer}
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><span>Team Cache &middot; SparkL</span><span>Task 2 &middot; Subtask 2 &middot; Student directory and search</span></div>
+  <div class="top"><span>Team Cache &middot; SparkL</span><span>Task 2 &middot; Student directory, search and centre filter</span></div>
   <h1>Student directory</h1>
-  <p class="sub">Find a student by name or UID.</p>
+  <p class="sub">Find a student by name or UID, or filter by centre.</p>
   <div class="sim" role="note"><strong>SIMULATED DATA.</strong> All students below are fictional. No real child is represented.</div>
 
   <div class="panel">
+    <label class="lbl" for="centre">Centre</label>
+    <select id="centre"><option value="">All centres</option></select>
     <label class="lbl" for="q">Search by name or UID</label>
     <div class="sr">
       <input id="q" type="search" placeholder="e.g. Sim Learner 03 or SIM-0003" autocomplete="off" spellcheck="false">
@@ -100,7 +103,12 @@ if (typeof module !== "undefined") module.exports = { filterStudents: filterStud
   var STUDENTS = DATA.students;
   var $q = document.getElementById("q"), $clear = document.getElementById("clear"), $ex = document.getElementById("exited");
   var $list = document.getElementById("list"), $empty = document.getElementById("empty"), $count = document.getElementById("count"), $notice = document.getElementById("notice");
-  var centreFilter = null; // reserved for Subtask 3 (centre selector will set this)
+  var centreFilter = null; // set by the centre selector (Subtask 3)
+  var $c = document.getElementById("centre"), names = {};
+  DATA.centres.forEach(function (c) { names[c.centre_id] = c.name; $c.add(new Option(c.centre_id + " \u00B7 " + c.name, c.centre_id)); });
+  // Changing centre changes the list, so a "Selected <student>" notice from the old list could point at a student no longer shown: hide it.
+  function setCentre(id) { centreFilter = names[id] ? id : null; $c.value = centreFilter || ""; $notice.hidden = true; render(); }
+  $c.addEventListener("change", function () { setCentre($c.value); });
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function yearsOf(s) {
@@ -136,7 +144,7 @@ if (typeof module !== "undefined") module.exports = { filterStudents: filterStud
   }
   function emptyState(query, hiddenExited) {
     $empty.hidden = false; $empty.textContent = "";
-    $empty.appendChild(el("h2", "", query ? "No student matches \u201C" + query + "\u201D" : "No students to show"));
+    $empty.appendChild(el("h2", "", query ? "No student matches \u201C" + query + "\u201D" + (centreFilter ? " in " + names[centreFilter] : "") : "No students to show"));
     if (query) {
       $empty.appendChild(el("p", "", "Check the spelling, or try a UID such as SIM-0003."));
       $empty.appendChild(el("p", "", "You can search by part of a name, for example \u201Clearner 3\u201D."));
@@ -146,6 +154,7 @@ if (typeof module !== "undefined") module.exports = { filterStudents: filterStud
     }
     var act = el("div", "act");
     if (hiddenExited > 0) { var b1 = el("button", "", "Include exited students"); b1.type = "button"; b1.onclick = function () { $ex.checked = true; render(); }; act.appendChild(b1); }
+    if (centreFilter && filterStudents(STUDENTS, { query: query, includeExited: $ex.checked }).length) { var b0 = el("button", "", "Search all centres"); b0.type = "button"; b0.onclick = function () { setCentre(""); $c.focus(); }; act.appendChild(b0); }
     if (query) { var b2 = el("button", "", "Clear search"); b2.type = "button"; b2.onclick = function () { $q.value = ""; render(); $q.focus(); }; act.appendChild(b2); }
     $empty.appendChild(act);
   }
@@ -163,12 +172,13 @@ if (typeof module !== "undefined") module.exports = { filterStudents: filterStud
     }
     var noun = $ex.checked ? "students" : "active students";
     $count.textContent = query ? res.length + " of " + pool + " " + noun + " match" : "Showing " + res.length + " " + noun;
+    if (centreFilter) $count.textContent += " in " + names[centreFilter];
   }
   $q.addEventListener("input", render);
   $q.addEventListener("keydown", function (e) { if (e.key === "Escape" && $q.value) { $q.value = ""; render(); } });
   $clear.addEventListener("click", function () { $q.value = ""; render(); $q.focus(); });
   $ex.addEventListener("change", render);
-  window.SparklDirectory = { students: STUDENTS, filter: filterStudents, setCentre: function (id) { centreFilter = id || null; render(); } };
+  window.SparklDirectory = { students: STUDENTS, filter: filterStudents, setCentre: setCentre };
   render();
 })();
 </script>
