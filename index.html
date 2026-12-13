@@ -106,6 +106,7 @@ if (typeof module !== "undefined") module.exports = { filterStudents: filterStud
   var centreFilter = null; // set by the centre selector (Subtask 3)
   var $c = document.getElementById("centre"), names = {};
   DATA.centres.forEach(function (c) { names[c.centre_id] = c.name; $c.add(new Option(c.centre_id + " \u00B7 " + c.name, c.centre_id)); });
+  // Changing centre changes the list, so a "Selected <student>" notice from the old list could point at a student no longer shown: hide it.
   function setCentre(id) { centreFilter = names[id] ? id : null; $c.value = centreFilter || ""; $notice.hidden = true; render(); }
   $c.addEventListener("change", function () { setCentre($c.value); });
 
